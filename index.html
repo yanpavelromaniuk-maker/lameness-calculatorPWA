@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐄 Калькулятор Хромоты</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Расчет хромоты">
+    <style>
+        :root { --primary: #4CAF50; --bg: #f5f5f5; --text: #333; }
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative; }
+        .logo { position: absolute; top: 15px; right: 15px; width: 60px; height: 60px; object-fit: contain; border-radius: 8px; background: #fff; padding: 2px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        h1, h2, h3 { margin: 10px 0 5px; }
+        .input-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        th, td { border: 1px solid #e0e0e0; padding: 8px; text-align: left; }
+        th { background: #f8f9fa; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 15px 0; }
+        .stat-card { background: #f0f7f1; padding: 10px; border-radius: 6px; text-align: center; }
+        .offline-badge { background: #ff9800; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 12px; display: inline-block; margin-bottom: 10px; }
+        .export-btn { background: var(--primary); color: #fff; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; margin-top: 20px; }
+        .export-btn:hover { background: #3d8b40; }
+        .export-btn:disabled { background: #999; cursor: not-allowed; }
+        .version { text-align: center; font-size: 12px; color: #888; margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="./logo.png" alt="Логотип" class="logo">
+        
+        <h1>🐄 Калькулятор Хромоты</h1>
+        <span class="offline-badge" id="statusBadge">📴 Вы работаете в офлайн-режиме</span>
+        <p>Расчет хромоты</p>
+
+        <h2>📝 Ввод данных</h2>
+        <div class="input-group">
+            <label>🏢 Название хозяйства</label>
+            <input type="text" id="farmName" placeholder="Введите название хозяйства">
+        </div>
+        <div class="input-group">
+            <label>🏭 Название фермы или комплекса</label>
+            <input type="text" id="complexName" placeholder="Введите название фермы или комплекса">
+        </div>
+        <div class="input-group">
+            <label>👨‍⚕️ Ф.И.О. врача 1</label>
+            <input type="text" id="doctor1FIO" placeholder="Введите Ф.И.О. врача 1">
+        </div>
+        <div class="input-group">
+            <label>👨‍⚕️ Ф.И.О. врача 2</label>
+            <input type="text" id="doctor2FIO" placeholder="Введите Ф.И.О. врача 2">
+        </div>
+        <div class="input-group">
+            <label>🐄 Общее количество коров в стаде</label>
+            <input type="number" id="totalCows" placeholder="Всего коров на ферме/в группе" min="0" value="0">
+        </div>
+        <div class="input-group">
+            <label>🥛 Среднесуточный удой на 1 корову (кг)</label>
+            <input type="number" id="milkYield" placeholder="Средний надой молока в сутки" min="0" step="0.1" value="0">
+        </div>
+        <div class="input-group">
+            <label>🦵 Хромые коровы по баллам</label>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div>
+                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">1 балл (Легкая)</span>
+                    <input type="number" id="score1" placeholder="Кол-во голов" min="0" value="0">
+                </div>
+                <div>
+                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">2 балла (Умеренная)</span>
+                    <input type="number" id="score2" placeholder="Кол-во голов" min="0" value="0">
+                </div>
+                <div>
+                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">3 балла (Сильная)</span>
+                    <input type="number" id="score3" placeholder="Кол-во голов" min="0" value="0">
+                </div>
+                <div>
+                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">4 балла (Обрезка)</span>
+                    <input type="number" id="score4" placeholder="Кол-во голов" min="0" value="0">
+                </div>
+            </div>
+        </div>
+
+        <h2>📈 Статистика стада</h2>
+        <div class="stats-grid">
+            <div class="stat-card"><span id="healthyCount">0</span> ✅ Здоровые</div>
+            <div class="stat-card"><span id="lameCount">0</span> ❌ Хромые</div>
+            <div class="stat-card"><span id="totalCount">0</span> 🐄 Всего коров</div>
+            <div class="stat-card"><span id="lamenessIndex">0</span>% 📊 Индекс хромоты</div>
+        </div>
+
+        <table>
+            <tr><th>Категория</th><th>Кол-во</th><th>Доля</th><th>Статус</th></tr>
+            <tr><td>✅ Здоровые</td><td id="t_healthy">0</td><td id="p_healthy">0%</td><td>Норма</td></tr>
+            <tr><td>1 балл (Легкая)</td><td id="t_1">0</td><td id="p_1">0%</td><td>Внимание</td></tr>
+            <tr><td>2 балла (Умеренная)</td><td id="t_2">0</td><td id="p_2">0%</td><td>Внимание</td></tr>
+            <tr><td>3 балла (Сильная)</td><td id="t_3">0</td><td id="p_3">0%</td><td>Критично</td></tr>
+            <tr><td>4 балла (Обрезка)</td><td id="t_4">0</td><td id="p_4">0%</td><td>Обрезка</td></tr>
+        </table>
+
+        <h2>💰 Экономический анализ</h2>
+        <div class="stats-grid">
+            <div class="stat-card"><span id="actualYield">0</span> кг🥛 Фактический надой/сутки</div>
+            <div class="stat-card"><span id="lossYield">0</span> кг⚠️ Потери молока/сутки</div>
+            <div class="stat-card"><span id="potentialYield">0</span> кг📈 Потенциал (без хромоты)</div>
+        </div>
+
+        <table>
+            <tr><th>Группа</th><th>Потери на корову</th><th>Кол-во коров</th><th>Общие потери (кг)</th></tr>
+            <tr><td>1 балл (легкая)</td><td>2.1%</td><td id="c_1">0</td><td id="l_1">0</td></tr>
+            <tr><td>2 балла (умеренная)</td><td>4.1%</td><td id="c_2">0</td><td id="l_2">0</td></tr>
+            <tr><td>3 балла (сильная)</td><td>12.8%</td><td id="c_3">0</td><td id="l_3">0</td></tr>
+            <tr><td>4 балла (Обрезка)</td><td>5.0%</td><td id="c_4">0</td><td id="l_4">0</td></tr>
+        </table>
+
+        <button class="export-btn" id="exportBtn">📄 Экспорт в DOCX</button>
+        <p class="version">🐄 Калькулятор Хромоты КРС | Версия 4.43 | PWA</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/docx-templates@4.11.0/lib/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <script>
+        function calculate() {
+            const total = parseInt(document.getElementById('totalCows').value) || 0;
+            const yieldPer = parseFloat(document.getElementById('milkYield').value) || 0;
+            const s1 = parseInt(document.getElementById('score1').value) || 0;
+            const s2 = parseInt(document.getElementById('score2').value) || 0;
+            const s3 = parseInt(document.getElementById('score3').value) || 0;
+            const s4 = parseInt(document.getElementById('score4').value) || 0;
+
+            const lame = s1 + s2 + s3 + s4;
+            const healthy = Math.max(0, total - lame);
+            const index = total > 0 ? ((lame / total) * 100).toFixed(1) : 0;
+
+            const potential = total * yieldPer;
+            const loss1 = s1 * yieldPer * 0.021;
+            const loss2 = s2 * yieldPer * 0.041;
+            const loss3 = s3 * yieldPer * 0.128;
+            const loss4 = s4 * yieldPer * 0.050;
+            const totalLoss = loss1 + loss2 + loss3 + loss4;
+            const actual = potential - totalLoss;
+
+            const set = (id, val) => document.getElementById(id).textContent = val;
+            set('healthyCount', healthy); set('lameCount', lame); set('totalCount', total); set('lamenessIndex', index);
+            
+            const pct = (n) => total > 0 ? ((n/total)*100).toFixed(1)+'%' : '0%';
+            set('t_healthy', healthy); set('p_healthy', pct(healthy));
+            set('t_1', s1); set('p_1', pct(s1));
+            set('t_2', s2); set('p_2', pct(s2));
+            set('t_3', s3); set('p_3', pct(s3));
+            set('t_4', s4); set('p_4', pct(s4));
+
+            set('c_1', s1); set('l_1', loss1.toFixed(2));
+            set('c_2', s2); set('l_2', loss2.toFixed(2));
+            set('c_3', s3); set('l_3', loss3.toFixed(2));
+            set('c_4', s4); set('l_4', loss4.toFixed(2));
+
+            set('actualYield', actual.toFixed(2)); set('lossYield', totalLoss.toFixed(2)); set('potentialYield', potential.toFixed(2));
+        }
+
+        document.querySelectorAll('input').forEach(i => i.addEventListener('input', calculate));
+
+        async function createChartImage(data) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 800;
+            canvas.height = 600;
+            const ctx = canvas.getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Здоровые', '1 балл', '2 балла', '3 балла', '4 балла'],
+                    datasets: [{
+                        label: 'Количество голов',
+                        data: [data.healthy_count, data.score_1, data.score_2, data.score_3, data.score_4],
+                        backgroundColor: [
+                            'rgba(76, 175, 80, 0.8)',
+                            'rgba(255, 193, 7, 0.8)',
+                            'rgba(255, 152, 0, 0.8)',
+                            'rgba(244, 67, 54, 0.8)',
+                            'rgba(156, 39, 176, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(76, 175, 80, 1)',
+                            'rgba(255, 193, 7, 1)',
+                            'rgba(255, 152, 0, 1)',
+                            'rgba(244, 67, 54, 1)',
+                            'rgba(156, 39, 176, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' },
+                        title: { display: true, text: 'Распределение по баллам хромоты', font: { size: 18 } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+            
+            return canvas.toDataURL('image/png').split(',')[1];
+        }
+
+        document.getElementById('exportBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('exportBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Формирование DOCX...';
+            
+            try {
+                const total = parseInt(document.getElementById('totalCows').value) || 0;
+                const s1 = parseInt(document.getElementById('score1').value) || 0;
+                const s2 = parseInt(document.getElementById('score2').value) || 0;
+                const s3 = parseInt(document.getElementById('score3').value) || 0;
+                const s4 = parseInt(document.getElementById('score4').value) || 0;
+                
+                const pct = (n) => total > 0 ? ((n / total) * 100).toFixed(1) + '%' : '0%';
+
+                const data = {
+                    date: new Date().toLocaleDateString('ru-RU'),
+                    farm_name: document.getElementById('farmName').value || '',
+                    complex_name: document.getElementById('complexName').value || '',
+                    doctor_1_fio: document.getElementById('doctor1FIO').value || '',
+                    doctor_2_fio: document.getElementById('doctor2FIO').value || '',
+                    total_cows: total,
+                    avg_milk_yield: document.getElementById('milkYield').value || '0',
+                    score_1: s1,
+                    score_1_pct: pct(s1),
+                    score_2: s2,
+                    score_2_pct: pct(s2),
+                    score_3: s3,
+                    score_3_pct: pct(s3),
+                    score_4: s4,
+                    score_4_pct: pct(s4),
+                    healthy_count: parseInt(document.getElementById('healthyCount').textContent),
+                    lame_count: parseInt(document.getElementById('lameCount').textContent),
+                    lameness_index: document.getElementById('lamenessIndex').textContent,
+                    actual_yield: document.getElementById('actualYield').textContent,
+                    loss_yield: document.getElementById('lossYield').textContent,
+                    potential_yield: document.getElementById('potentialYield').textContent
+                };
+
+                const chartImageBase64 = await createChartImage(data);
+                const response = await fetch('template.docx');
+                if (!response.ok) throw new Error('Шаблон template.docx не найден в корне репозитория.');
+                
+                const arrayBuffer = await response.arrayBuffer();
+                
+                const result = await createReport(
+                    {
+                        template: arrayBuffer,
+                        data: {
+                            ...data,
+                            chart_image: chartImageBase64
+                        },
+                        additionalJsContext: {
+                            formatDate: (date) => new Date(date).toLocaleDateString('ru-RU'),
+                            toFixed: (num, digits) => parseFloat(num).toFixed(digits)
+                        }
+                    }
+                );
+
+                const blob = new Blob([result], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+                saveAs(blob, `хромота_крс_${data.date.replace(/\./g, '-')}.docx`);
+                
+            } catch (error) {
+                console.error('Ошибка экспорта:', error);
+                alert('Ошибка экспорта: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📄 Экспорт в DOCX (с диаграммой)';
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./service-worker.js').catch(() => console.warn('SW не зарегистрирован'));
+        }
+        window.addEventListener('online', () => document.getElementById('statusBadge').textContent = '🟢 Онлайн');
+        window.addEventListener('offline', () => document.getElementById('statusBadge').textContent = '📴 Вы работаете в офлайн-режиме');
+    </script>
+</body>
+</html>
