@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🐄 Калькулятор Хромоты</title>
+    <title>🐄 Калькулятор Хромоты КРС</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4CAF50">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="Расчет хромоты">
+    <meta name="description" content="Расчет потерь молока в реальном времени">
     <style>
         :root { --primary: #4CAF50; --bg: #f5f5f5; --text: #333; }
         body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
@@ -34,9 +34,9 @@
     <div class="container">
         <img src="./logo.png" alt="Логотип" class="logo">
         
-        <h1>🐄 Калькулятор Хромоты</h1>
+        <h1>🐄 Калькулятор Хромоты КРС</h1>
         <span class="offline-badge" id="statusBadge">📴 Вы работаете в офлайн-режиме</span>
-        <p>Расчет хромоты</p>
+        <p>Расчет потерь молока в реальном времени</p>
 
         <h2>📝 Ввод данных</h2>
         <div class="input-group">
@@ -56,7 +56,7 @@
             <input type="text" id="doctor2FIO" placeholder="Введите Ф.И.О. врача 2">
         </div>
         <div class="input-group">
-            <label>🐄 Общее количество коров в стаде</label>
+            <label>🐄 Общее количество голов в стаде</label>
             <input type="number" id="totalCows" placeholder="Всего коров на ферме/в группе" min="0" value="0">
         </div>
         <div class="input-group">
@@ -64,22 +64,22 @@
             <input type="number" id="milkYield" placeholder="Средний надой молока в сутки" min="0" step="0.1" value="0">
         </div>
         <div class="input-group">
-            <label>🦵 Хромые коровы по баллам</label>
+            <label>🦵 Хромые коровы по баллам (здоровые считаются автоматически)</label>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                 <div>
-                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">1 балл (Легкая)</span>
+                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">1 балл (легкая) -2.1%</span>
                     <input type="number" id="score1" placeholder="Кол-во голов" min="0" value="0">
                 </div>
                 <div>
-                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">2 балла (Умеренная)</span>
+                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">2 балла (умеренная) -4.1%</span>
                     <input type="number" id="score2" placeholder="Кол-во голов" min="0" value="0">
                 </div>
                 <div>
-                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">3 балла (Сильная)</span>
+                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">3 балла (сильная) -12.8%</span>
                     <input type="number" id="score3" placeholder="Кол-во голов" min="0" value="0">
                 </div>
                 <div>
-                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">4 балла (Обрезка)</span>
+                    <span style="font-size:13px; color:#555; display:block; margin-bottom:4px;">4 балла (Обрезка) -5.0%</span>
                     <input type="number" id="score4" placeholder="Кол-во голов" min="0" value="0">
                 </div>
             </div>
@@ -89,16 +89,16 @@
         <div class="stats-grid">
             <div class="stat-card"><span id="healthyCount">0</span> ✅ Здоровые</div>
             <div class="stat-card"><span id="lameCount">0</span> ❌ Хромые</div>
-            <div class="stat-card"><span id="totalCount">0</span> 🐄 Всего коров</div>
+            <div class="stat-card"><span id="totalCount">0</span> 🐄 Всего голов</div>
             <div class="stat-card"><span id="lamenessIndex">0</span>% 📊 Индекс хромоты</div>
         </div>
 
         <table>
             <tr><th>Категория</th><th>Кол-во</th><th>Доля</th><th>Статус</th></tr>
             <tr><td>✅ Здоровые</td><td id="t_healthy">0</td><td id="p_healthy">0%</td><td>Норма</td></tr>
-            <tr><td>1 балл (Легкая)</td><td id="t_1">0</td><td id="p_1">0%</td><td>Внимание</td></tr>
-            <tr><td>2 балла (Умеренная)</td><td id="t_2">0</td><td id="p_2">0%</td><td>Внимание</td></tr>
-            <tr><td>3 балла (Сильная)</td><td id="t_3">0</td><td id="p_3">0%</td><td>Критично</td></tr>
+            <tr><td>1 балл (легкая)</td><td id="t_1">0</td><td id="p_1">0%</td><td>Внимание</td></tr>
+            <tr><td>2 балла (умеренная)</td><td id="t_2">0</td><td id="p_2">0%</td><td>Внимание</td></tr>
+            <tr><td>3 балла (сильная)</td><td id="t_3">0</td><td id="p_3">0%</td><td>Критично</td></tr>
             <tr><td>4 балла (Обрезка)</td><td id="t_4">0</td><td id="p_4">0%</td><td>Обрезка</td></tr>
         </table>
 
@@ -110,23 +110,28 @@
         </div>
 
         <table>
-            <tr><th>Группа</th><th>Потери на корову</th><th>Кол-во коров</th><th>Общие потери (кг)</th></tr>
+            <tr><th>Группа</th><th>Потери на голову</th><th>Кол-во голов</th><th>Общие потери (кг)</th></tr>
             <tr><td>1 балл (легкая)</td><td>2.1%</td><td id="c_1">0</td><td id="l_1">0</td></tr>
             <tr><td>2 балла (умеренная)</td><td>4.1%</td><td id="c_2">0</td><td id="l_2">0</td></tr>
             <tr><td>3 балла (сильная)</td><td>12.8%</td><td id="c_3">0</td><td id="l_3">0</td></tr>
             <tr><td>4 балла (Обрезка)</td><td>5.0%</td><td id="c_4">0</td><td id="l_4">0</td></tr>
         </table>
 
-        <button class="export-btn" id="exportBtn">📄 Экспорт в DOCX</button>
-        <p class="version">🐄 Калькулятор Хромоты КРС | Версия 4.43 | PWA</p>
+        <button class="export-btn" id="exportBtn">📄 Экспорт в DOCX (с диаграммой)</button>
+        <p class="version">🐄 Калькулятор Хромоты КРС | Версия 5.1 | PWA + Charts</p>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/docx-templates@4.11.0/lib/index.js"></script>
+    <!-- Библиотеки -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <!-- docx-templates UMD сборка -->
+    <script src="https://unpkg.com/docx-templates@4.11.0/lib/index.js"></script>
 
     <script>
+        // Безопасное получение функции createReport
+        const createReport = window.createReport || (window.docxTemplates && window.docxTemplates.createReport);
+
         function calculate() {
             const total = parseInt(document.getElementById('totalCows').value) || 0;
             const yieldPer = parseFloat(document.getElementById('milkYield').value) || 0;
@@ -214,6 +219,11 @@
         }
 
         document.getElementById('exportBtn').addEventListener('click', async () => {
+            if (!createReport) {
+                alert('Ошибка: Библиотека docx-templates не загружена. Проверьте подключение к интернету.');
+                return;
+            }
+
             const btn = document.getElementById('exportBtn');
             btn.disabled = true;
             btn.textContent = '⏳ Формирование DOCX...';
@@ -257,19 +267,17 @@
                 
                 const arrayBuffer = await response.arrayBuffer();
                 
-                const result = await createReport(
-                    {
-                        template: arrayBuffer,
-                        data: {
-                            ...data,
-                            chart_image: chartImageBase64
-                        },
-                        additionalJsContext: {
-                            formatDate: (date) => new Date(date).toLocaleDateString('ru-RU'),
-                            toFixed: (num, digits) => parseFloat(num).toFixed(digits)
-                        }
+                const result = await createReport({
+                    template: arrayBuffer,
+                    data: {
+                        ...data,
+                        chart_image: chartImageBase64
+                    },
+                    additionalJsContext: {
+                        formatDate: (date) => new Date(date).toLocaleDateString('ru-RU'),
+                        toFixed: (num, digits) => parseFloat(num).toFixed(digits)
                     }
-                );
+                });
 
                 const blob = new Blob([result], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
                 saveAs(blob, `хромота_крс_${data.date.replace(/\./g, '-')}.docx`);
